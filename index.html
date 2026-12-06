@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monsoon Planisphere — G1190</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <div id="stage-frame">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Monsoon Planisphere Game Canvas"></canvas>
+
+      <!-- Gameplay HUD Overlay -->
+      <div id="hud-overlay" class="overlay hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="hud-card hud-level-card">
+            <div class="hud-eyebrow" id="hud-level-badge">LEVEL 1</div>
+            <div class="hud-title" id="hud-level-name">The Calm Terraces</div>
+            <div class="hud-objective" id="hud-objective">Align the star-wheel to reveal Rohini's Arc</div>
+          </div>
+
+          <div class="hud-card hud-water-card" id="hud-water-card">
+            <div class="hud-water-header">
+              <span class="hud-water-label">MONSOON RUNOFF</span>
+              <span class="hud-water-timer" id="hud-water-timer">Next rise: 10.0s</span>
+            </div>
+            <div class="water-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-water-bar-wrap">
+              <div class="water-meter-fill" id="hud-water-fill"></div>
+              <div class="water-meter-markers" id="hud-water-markers"></div>
+            </div>
+            <div class="hud-water-status" id="hud-water-status">Safe Level — 0 / 6 Tiers</div>
+          </div>
+
+          <div class="hud-card hud-status-card">
+            <div class="hud-progress-row">
+              <div>
+                <div class="hud-eyebrow">CONSTELLATIONS</div>
+                <div class="hud-progress-value" id="hud-constellation-progress">0 / 1</div>
+              </div>
+              <div class="hud-actions">
+                <button class="icon-btn" id="btn-hud-restart" title="Restart Level (R)" aria-label="Restart Level">
+                  <span aria-hidden="true">↻</span>
+                </button>
+                <button class="icon-btn" id="btn-hud-sound" title="Toggle Sound (M)" aria-label="Toggle Sound">
+                  <span id="hud-sound-icon" aria-hidden="true">🔊</span>
+                </button>
+                <button class="icon-btn" id="btn-hud-pause" title="Pause Game (Esc / P)" aria-label="Pause Game">
+                  <span aria-hidden="true">⏸</span>
+                </button>
+              </div>
+            </div>
+            <div class="hud-levers-row" id="hud-levers-list"></div>
+          </div>
+        </div>
+
+        <div class="hud-banner hidden" id="hud-alert-banner"></div>
+
+        <div class="hud-bottom">
+          <div class="hud-controls-pill" id="hud-controls-hint">
+            <span><kbd>←</kbd><kbd>→</kbd> Rotate</span>
+            <span><kbd>Space</kbd> Lock / Pull</span>
+            <span><kbd>Tab</kbd> Switch Mechanism</span>
+            <span><kbd>R</kbd> Restart</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu Screen -->
+      <section id="screen-menu" class="screen-panel active" aria-label="Main Menu">
+        <div class="menu-card glass-panel">
+          <div class="game-id-pill">GAME ID: G1190 • TERRACE-SLUICE LOGIC</div>
+          <h1 class="game-title">MONSOON<br /><span>PLANISPHERE</span></h1>
+          <p class="game-subtitle">
+            Align ancient hillside star-wheels before rising monsoon waters submerge the terrace sluice levers.
+          </p>
+
+          <div class="menu-buttons">
+            <button class="btn btn-primary" id="btn-start-game">Start Game</button>
+            <button class="btn btn-secondary" id="btn-continue-game">Continue</button>
+            <div class="menu-grid-2">
+              <button class="btn btn-ghost" id="btn-level-select">Level Selection</button>
+              <button class="btn btn-ghost" id="btn-how-to-play">How to Play</button>
+            </div>
+            <div class="menu-grid-2">
+              <button class="btn btn-ghost" id="btn-settings">Settings</button>
+              <button class="btn btn-ghost" id="btn-menu-sound">Sound: ON</button>
+            </div>
+          </div>
+
+          <div class="menu-footer" id="menu-progress-summary">
+            Best Score: 0 • Stars: 0 / 6
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Selection Screen -->
+      <section id="screen-levels" class="screen-panel" aria-label="Level Selection">
+        <div class="modal-card glass-panel wide-panel">
+          <div class="modal-header">
+            <div>
+              <div class="hud-eyebrow">TERRACE EXPEDITION</div>
+              <h2>Level Selection</h2>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-nav="MAIN_MENU">Back to Menu</button>
+          </div>
+
+          <div class="levels-grid" id="levels-grid"></div>
+        </div>
+      </section>
+
+      <!-- How to Play / Tutorial Screen -->
+      <section id="screen-tutorial" class="screen-panel" aria-label="How to Play">
+        <div class="modal-card glass-panel wide-panel">
+          <div class="modal-header">
+            <div>
+              <div class="hud-eyebrow">ASTRONOMER'S FIELD GUIDE</div>
+              <h2>How to Play</h2>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-tutorial-close">Back</button>
+          </div>
+
+          <div class="tutorial-grid">
+            <div class="tutorial-step">
+              <div class="step-badge">1</div>
+              <h3>Observe the Constellation</h3>
+              <p>Inspect the target constellation plaque above each planisphere and the faint star sockets on the celestial plate.</p>
+            </div>
+            <div class="tutorial-step">
+              <div class="step-badge">2</div>
+              <h3>Rotate the Star-Wheel</h3>
+              <p>Click the <strong>↺ / ↻</strong> arrows, drag the wheel rim, or press <kbd>←</kbd> / <kbd>→</kbd> to rotate the brass star-wheel into alignment.</p>
+            </div>
+            <div class="tutorial-step">
+              <div class="step-badge">3</div>
+              <h3>Confirm &amp; Open Portals</h3>
+              <p>When all golden stars glow over their sockets, press <kbd>Space</kbd> or click <strong>LOCK</strong> to ignite the constellation and open the sky portal.</p>
+            </div>
+            <div class="tutorial-step">
+              <div class="step-badge">4</div>
+              <h3>Prioritize Lower Levers</h3>
+              <p>Monsoon runoff rises every <strong>10 seconds</strong>! Submerging water locks lower levers permanently—solve lower terrace mechanisms first.</p>
+            </div>
+          </div>
+
+          <div class="tutorial-controls-box">
+            <strong>Controls:</strong>
+            <span>Mouse: Click arrows, drag wheels, click levers</span> •
+            <span>Keyboard: <kbd>←</kbd>/<kbd>→</kbd> Spin, <kbd>Space</kbd> Confirm/Pull, <kbd>Tab</kbd> Switch, <kbd>R</kbd> Restart, <kbd>Esc</kbd> Pause</span>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn btn-primary" id="btn-tutorial-play">Begin Level 1</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Screen -->
+      <section id="screen-settings" class="screen-panel" aria-label="Settings">
+        <div class="modal-card glass-panel">
+          <div class="modal-header">
+            <div>
+              <div class="hud-eyebrow">PREFERENCES</div>
+              <h2>Settings</h2>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-settings-close">Back</button>
+          </div>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Master Audio</div>
+                <div class="setting-desc">Enable or mute all sound effects and monsoon ambience</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-setting-mute">ON</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Rain Ambience Volume</div>
+                <div class="setting-desc">Procedural monsoon rainfall and distant thunder</div>
+              </div>
+              <input type="range" id="range-ambience" min="0" max="100" value="65" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Effects Volume</div>
+                <div class="setting-desc">Wheel clicks, celestial chimes, and water surges</div>
+              </div>
+              <input type="range" id="range-sfx" min="0" max="100" value="80" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Atmospheric Particles</div>
+                <div class="setting-desc">Dense monsoon rain streaks and portal shimmer</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-setting-fx">HIGH</button>
+            </div>
+
+            <div class="setting-row danger-row">
+              <div>
+                <div class="setting-name">Reset Saved Progress</div>
+                <div class="setting-desc">Clear unlocked levels, stars, and best scores</div>
+              </div>
+              <button class="btn btn-danger btn-sm" id="btn-reset-save">Reset Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Screen -->
+      <section id="screen-pause" class="screen-panel" aria-label="Game Paused">
+        <div class="modal-card glass-panel compact-panel">
+          <div class="hud-eyebrow">SLUICES HALTED</div>
+          <h2>Game Paused</h2>
+          <p class="modal-desc">Time and monsoon water levels are suspended.</p>
+          <div class="stack-buttons">
+            <button class="btn btn-primary" id="btn-pause-resume">Resume</button>
+            <button class="btn btn-secondary" id="btn-pause-restart">Restart Level</button>
+            <button class="btn btn-ghost" id="btn-pause-howto">How to Play</button>
+            <button class="btn btn-ghost" id="btn-pause-settings">Settings</button>
+            <button class="btn btn-ghost" id="btn-pause-menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Screen -->
+      <section id="screen-complete" class="screen-panel" aria-label="Level Complete">
+        <div class="modal-card glass-panel">
+          <div class="hud-eyebrow success-text">CELESTIAL PORTAL OPENED</div>
+          <h2 id="complete-title">Level 1 Complete!</h2>
+          <div class="stars-display" id="complete-stars" aria-label="Stars earned">★★★</div>
+          <div class="rating-pill" id="complete-rating">Performance Rating: S</div>
+
+          <div class="score-breakdown" id="complete-breakdown"></div>
+
+          <div class="modal-actions row-actions">
+            <button class="btn btn-primary" id="btn-complete-next">Next Level</button>
+            <button class="btn btn-secondary" id="btn-complete-replay">Replay</button>
+            <button class="btn btn-ghost" id="btn-complete-menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Screen -->
+      <section id="screen-gameover" class="screen-panel" aria-label="Game Over">
+        <div class="modal-card glass-panel">
+          <div class="hud-eyebrow danger-text">TERRACE OVERFLOW</div>
+          <h2>Monsoon Overflow!</h2>
+          <p class="modal-desc" id="gameover-reason">
+            Monsoon runoff overflowed the terrace sluices before the constellations could be aligned.
+          </p>
+
+          <div class="score-breakdown" id="gameover-stats"></div>
+
+          <div class="modal-actions row-actions">
+            <button class="btn btn-primary" id="btn-gameover-restart">Try Again (R)</button>
+            <button class="btn btn-secondary" id="btn-gameover-levels">Level Select</button>
+            <button class="btn btn-ghost" id="btn-gameover-menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Screen -->
+      <section id="screen-victory" class="screen-panel" aria-label="Final Victory">
+        <div class="modal-card glass-panel">
+          <div class="hud-eyebrow gold-text">ALL SKY PORTALS ALIGNED</div>
+          <h2>Master of the Monsoon Planisphere</h2>
+          <p class="modal-desc">
+            You harmonized both ancient terrace-sluice observatories and guided the monsoon waters safely beneath the celestial portals.
+          </p>
+          <div class="stars-display" id="victory-stars">★★★★★★</div>
+          <div class="score-breakdown" id="victory-summary"></div>
+
+          <div class="modal-actions row-actions">
+            <button class="btn btn-primary" id="btn-victory-replay">Play Again</button>
+            <button class="btn btn-secondary" id="btn-victory-levels">Level Select</button>
+            <button class="btn btn-ghost" id="btn-victory-menu">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Modular ES6+ Game Scripts -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/input.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
