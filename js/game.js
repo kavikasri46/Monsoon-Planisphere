@@ -24,8 +24,17 @@
       this._rafId = null;
 
       this._initBackdrop();
+      this._bindLifecycleEvents();
       this.setState(this.STATES.MAIN_MENU);
       this._startLoop();
+    }
+
+    _bindLifecycleEvents() {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && this.state === this.STATES.PLAYING) {
+          this.pauseGame();
+        }
+      });
     }
 
     _initBackdrop() {
@@ -85,6 +94,9 @@
 
     setState(nextState) {
       this.state = nextState;
+      if (nextState !== this.STATES.PLAYING) {
+        this.input.setHitTargets([]);
+      }
       this.ui.syncState(nextState, this.saveData);
       if (nextState === 'MAIN_MENU' || nextState === 'LEVEL_SELECT') {
         this.audio.setRainIntensity(0.32);
@@ -313,6 +325,7 @@
     }
 
     _startLoop() {
+      if (this._rafId !== null) return;
       this.lastFrameTs = performance.now();
       const tick = (now) => {
         const dt = Math.min(0.05, Math.max(0, (now - this.lastFrameTs) / 1000));
