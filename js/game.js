@@ -348,10 +348,13 @@
         m.visualAngle += (m.targetAngle - m.visualAngle) * Math.min(1, dt * 14);
       }
 
-      // Smooth portal opening animation
+      // Smooth portal opening animation & ambient celestial motes
       for (const p of rt.portals) {
         const target = p.opened ? 1 : 0;
         p.openProgress += (target - p.openProgress) * Math.min(1, dt * 2.6);
+        if (p.opened && Math.random() < 0.35) {
+          this.particles.emitPortalMote(p.x, p.y, p.radius);
+        }
       }
 
       // Smooth water height transition
