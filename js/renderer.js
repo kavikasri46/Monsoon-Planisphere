@@ -465,7 +465,7 @@
 
         // Draw each rotating ring/wheel in this group
         for (const mech of group) {
-          this._drawRotatingRing(ctx, mech, outerR, constel, mech.id === activeMechId, hoveredId, time);
+          this._drawRotatingRing(ctx, mech, outerR, constel, mech.id === activeMechId, hoveredId, time, isMenuBackdrop);
           if (!isMenuBackdrop && !mech.locked && !mech.submerged) {
             hitTargets.push({
               hitId: `wheel-${mech.id}`,
@@ -574,7 +574,7 @@
       ctx.restore();
     }
 
-    _drawRotatingRing(ctx, mech, outerR, constel, isActive, hoveredId, time) {
+    _drawRotatingRing(ctx, mech, outerR, constel, isActive, hoveredId, time, isMenuBackdrop = false) {
       const { x: cx, y: cy, radius, visualAngle, ringRole, starIndices, isAligned, locked, submerged } = mech;
       const outerRefR = outerR;
 
@@ -700,15 +700,35 @@
 
       ctx.restore();
 
-      // Guided hint pulse in Level 1
-      if (mech.guidedHint && !locked && !submerged && !isAligned) {
+      // Guided hint pulse & directional arc cue in Level 1
+      if (!isMenuBackdrop && mech.guidedHint && !locked && !submerged && !isAligned) {
         ctx.save();
-        ctx.fillStyle = 'rgba(245, 200, 92, 0.92)';
+        const cueAlpha = 0.48 + 0.32 * Math.sin(time * 3.5);
+        ctx.strokeStyle = `rgba(245, 200, 92, ${cueAlpha})`;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 24, -Math.PI * 0.36, Math.PI * 0.08);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Arrowhead on clockwise rotation arc
+        const ax = cx + Math.cos(Math.PI * 0.08) * (radius + 24);
+        const ay = cy + Math.sin(Math.PI * 0.08) * (radius + 24);
+        ctx.fillStyle = `rgba(245, 200, 92, ${cueAlpha + 0.15})`;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay + 6);
+        ctx.lineTo(ax - 7, ay - 4);
+        ctx.lineTo(ax + 6, ay - 5);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(245, 200, 92, 0.94)';
         ctx.font = '700 12px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Click ↻ or drag wheel to align stars with sockets', cx, cy + radius + 38);
+        ctx.fillText('Click ↻, drag wheel, or press → to align stars', cx, cy + radius + 38);
         ctx.restore();
-      } else if (isAligned && !locked && !submerged) {
+      } else if (!isMenuBackdrop && isAligned && !locked && !submerged) {
         ctx.save();
         ctx.fillStyle = '#57e5f2';
         ctx.font = '800 12px "Segoe UI", sans-serif';
