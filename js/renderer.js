@@ -268,10 +268,10 @@
       // Stone sluice channels & waterfalls
       const channels =
         level.id === 1
-          ? [{ x: 640, topY: 270, botY: 710, width: 58 }]
+          ? [{ x: 640, topY: 270, botY: 710, width: 58, laneLabel: null }]
           : [
-              { x: 360, topY: 268, botY: 710, width: 54 },
-              { x: 920, topY: 268, botY: 710, width: 54 },
+              { x: 360, topY: 268, botY: 710, width: 54, laneLabel: 'WEST LOWER LANE' },
+              { x: 920, topY: 268, botY: 710, width: 54, laneLabel: 'EAST UPPER LANE' },
             ];
 
       for (const ch of channels) {
@@ -302,6 +302,18 @@
           ctx.ellipse(ch.x, ledgeY, ch.width * 0.42, foamR * 0.42, 0, 0, Math.PI * 2);
           ctx.fill();
         });
+
+        if (ch.laneLabel) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(15, 32, 52, 0.78)';
+          this._roundRect(ctx, ch.x - 58, 254, 116, 18, 6);
+          ctx.fill();
+          ctx.fillStyle = '#9fe7f0';
+          ctx.font = '700 9.5px "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ch.laneLabel, ch.x, 266);
+          ctx.restore();
+        }
       }
     }
 
@@ -497,7 +509,16 @@
 
         // Draw levers & rotation buttons for each mechanism in group
         for (const mech of group) {
-          this._drawMechControls(ctx, mech, mech.id === activeMechId, hoveredId, time, hitTargets, isMenuBackdrop);
+          this._drawMechControls(
+            ctx,
+            mech,
+            mech.id === activeMechId,
+            hoveredId,
+            time,
+            hitTargets,
+            isMenuBackdrop,
+            snapshot.waterStage
+          );
         }
       }
     }
@@ -749,7 +770,7 @@
       }
     }
 
-    _drawMechControls(ctx, mech, isActive, hoveredId, time, hitTargets, isMenuBackdrop) {
+    _drawMechControls(ctx, mech, isActive, hoveredId, time, hitTargets, isMenuBackdrop, waterStage = 0) {
       const { lever, locked, submerged, isAligned, id, shortLabel } = mech;
       const lx = lever.x;
       const ly = lever.y;
@@ -809,6 +830,15 @@
       ctx.fillStyle = submerged ? '#e84848' : '#9eb6c4';
       ctx.font = '600 9.5px "Segoe UI", sans-serif';
       ctx.fillText(submerged ? 'SUBMERGED' : lever.tierLabel, lx, ly - 14);
+
+      if (!isMenuBackdrop && !locked && !submerged && lever.submergeStage - waterStage <= 2 && lever.submergeStage < 6) {
+        const urgent = lever.submergeStage - waterStage <= 1;
+        ctx.fillStyle = urgent
+          ? `rgba(232, 72, 72, ${0.7 + 0.3 * Math.sin(time * 8)})`
+          : 'rgba(247, 201, 72, 0.9)';
+        ctx.font = '800 9.5px "Segoe UI", sans-serif';
+        ctx.fillText(urgent ? '⚠ SUBMERGING NEXT!' : 'PRIORITY LEVER', lx, ly - boxH / 2 - 28);
+      }
 
       if (locked) {
         ctx.fillStyle = 'rgba(50, 168, 109, 0.25)';
