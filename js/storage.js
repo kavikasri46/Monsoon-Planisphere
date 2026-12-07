@@ -5,8 +5,8 @@
     unlockedLevel: 1,
     tutorialCompleted: false,
     levels: {
-      1: { completed: false, bestScore: 0, bestStars: 0 },
-      2: { completed: false, bestScore: 0, bestStars: 0 },
+      1: { completed: false, bestScore: 0, bestStars: 0, bestTime: null },
+      2: { completed: false, bestScore: 0, bestStars: 0, bestTime: null },
     },
     settings: {
       muted: false,

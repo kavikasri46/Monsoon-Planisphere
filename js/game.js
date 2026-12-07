@@ -496,10 +496,16 @@
 
       // Persist progression
       const prev = this.saveData.levels[lvl.id];
+      const isNewHigh = totalScore > (prev.bestScore || 0);
+      const bestTime =
+        prev.bestTime === null || prev.bestTime === undefined
+          ? Number(rt.elapsed.toFixed(1))
+          : Math.min(prev.bestTime, Number(rt.elapsed.toFixed(1)));
       this.saveData.levels[lvl.id] = {
         completed: true,
         bestScore: Math.max(prev.bestScore || 0, totalScore),
         bestStars: Math.max(prev.bestStars || 0, stars),
+        bestTime,
       };
       if (lvl.id === 1 && this.saveData.unlockedLevel < 2) {
         this.saveData.unlockedLevel = 2;
@@ -516,6 +522,8 @@
         timeBonus,
         accuracyBonus,
         totalScore,
+        elapsed: rt.elapsed,
+        isNewHigh,
       });
       this.setState('LEVEL_COMPLETED');
     }

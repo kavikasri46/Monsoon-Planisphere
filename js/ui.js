@@ -262,7 +262,13 @@
           <h3>${def.name}</h3>
           <div class="level-meta">${def.description}</div>
           <div class="level-score-line">
-            ${prog.completed ? `Best Score: ${prog.bestScore.toLocaleString()}` : unlocked ? 'Ready to Play' : 'Complete Level 1 to Unlock'}
+            ${
+              prog.completed
+                ? `Best Score: ${prog.bestScore.toLocaleString()}${prog.bestTime ? ` • Best Time: ${prog.bestTime}s` : ''}`
+                : unlocked
+                  ? 'Ready to Play'
+                  : 'Complete Level 1 to Unlock'
+            }
           </div>
           <button class="btn ${unlocked ? 'btn-primary' : 'btn-ghost'} btn-sm" ${unlocked ? '' : 'disabled'}>
             ${unlocked ? (prog.completed ? 'Replay Level' : 'Play Level') : 'Locked'}
@@ -366,11 +372,13 @@
       document.getElementById('complete-title').textContent = `Level ${result.levelId} Complete!`;
       document.getElementById('complete-stars').textContent =
         '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
-      document.getElementById('complete-rating').textContent = `Performance Rating: ${result.rating}`;
+      document.getElementById('complete-rating').textContent =
+        `Performance Rating: ${result.rating}${result.isNewHigh ? ' • NEW HIGH SCORE!' : ''}`;
       document.getElementById('btn-complete-next').textContent =
         result.levelId === 1 ? 'Proceed to Level 2' : 'View Final Victory';
 
       document.getElementById('complete-breakdown').innerHTML = `
+        <div class="score-row"><span>Completion Time</span><span>${result.elapsed.toFixed(1)}s</span></div>
         <div class="score-row"><span>Stage Completion</span><span>+${result.baseScore}</span></div>
         <div class="score-row"><span>Water Safety Bonus</span><span>+${result.waterBonus}</span></div>
         <div class="score-row"><span>Speed &amp; Time Bonus</span><span>+${result.timeBonus}</span></div>
