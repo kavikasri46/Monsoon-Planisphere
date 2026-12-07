@@ -616,7 +616,7 @@
         ctx.stroke();
       }
 
-      // Rotating spokes & apex brass crest
+      // Rotating spokes & engraved astronomical degree ticks
       ctx.strokeStyle = 'rgba(215, 175, 95, 0.25)';
       ctx.lineWidth = 1.4;
       for (let i = 0; i < 4; i++) {
@@ -624,6 +624,17 @@
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18);
         ctx.lineTo(Math.cos(a) * (radius - 6), Math.sin(a) * (radius - 6));
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(245, 200, 92, 0.36)';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 24; i++) {
+        const a = (i * Math.PI * 2) / 24;
+        const inner = i % 3 === 0 ? radius - 10 : radius - 7;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+        ctx.lineTo(Math.cos(a) * (radius - 3), Math.sin(a) * (radius - 3));
         ctx.stroke();
       }
 
