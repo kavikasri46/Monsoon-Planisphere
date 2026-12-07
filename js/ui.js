@@ -317,6 +317,7 @@
       this.hud.waterFill.style.width = `${pct}%`;
       this.hud.waterBarWrap.setAttribute('aria-valuenow', String(pct));
       this.hud.waterTimer.textContent = `Next rise: ${Math.max(0, waterCountdown).toFixed(1)}s`;
+      this.hud.waterTimer.classList.toggle('imminent', waterCountdown > 0 && waterCountdown <= 2.5);
 
       this.hud.waterFill.classList.remove('caution', 'danger');
       this.hud.waterCard.classList.remove('warning', 'danger');
@@ -341,8 +342,9 @@
       }
       for (const m of mechanisms) {
         const cls = m.locked ? 'locked' : m.submerged ? 'submerged' : 'active';
-        const stateTxt = m.locked ? 'Locked' : m.submerged ? 'Submerged' : 'Active';
-        pills.push(`<span class="lever-pill ${cls}">${m.shortLabel}: ${stateTxt}</span>`);
+        const focusedCls = !m.locked && !m.submerged && m.id === snapshot.activeMechId ? ' focused' : '';
+        const stateTxt = m.locked ? 'Locked' : m.submerged ? 'Submerged' : m.isAligned ? 'Ready' : 'Active';
+        pills.push(`<span class="lever-pill ${cls}${focusedCls}">${m.shortLabel}: ${stateTxt}</span>`);
       }
       this.hud.leversList.innerHTML = pills.join('');
     }

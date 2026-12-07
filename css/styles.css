@@ -423,6 +423,11 @@ h3 {
 .hud-water-timer {
   color: var(--gold);
   font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease;
+}
+
+.hud-water-timer.imminent {
+  color: var(--danger-red);
 }
 
 .water-meter-track {
@@ -511,6 +516,12 @@ h3 {
 .lever-pill.active {
   border-color: rgba(87, 229, 242, 0.5);
   color: var(--cyan);
+}
+
+.lever-pill.focused {
+  border-color: var(--gold);
+  background: rgba(245, 200, 92, 0.16);
+  color: #fff2c2;
 }
 
 .lever-pill.locked {
