@@ -7,6 +7,16 @@
       this.clouds = this._createClouds();
       this.skyStars = this._createSkyStars();
       this.stalks = this._createPaddyStalks();
+      this.mountainLayer = this._buildMountainLayer();
+    }
+
+    _buildMountainLayer() {
+      const off = document.createElement('canvas');
+      off.width = 1280;
+      off.height = 380;
+      const octx = off.getContext('2d');
+      this._paintMountains(octx);
+      return off;
     }
 
     _createClouds() {
@@ -146,6 +156,14 @@
     }
 
     _drawMountains(ctx) {
+      if (this.mountainLayer) {
+        ctx.drawImage(this.mountainLayer, 0, 0);
+        return;
+      }
+      this._paintMountains(ctx);
+    }
+
+    _paintMountains(ctx) {
       // Far mountain range
       ctx.fillStyle = '#0e2438';
       ctx.beginPath();

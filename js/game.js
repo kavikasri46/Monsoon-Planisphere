@@ -379,6 +379,7 @@
         if (rt.lightningCooldown <= 0) {
           rt.lightningAlpha = 0.85;
           rt.lightningCooldown = 5 + Math.random() * 6;
+          this.audio.playThunder();
         }
         rt.lightningAlpha = Math.max(0, rt.lightningAlpha - dt * 2.2);
       }

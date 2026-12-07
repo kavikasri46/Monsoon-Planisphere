@@ -208,6 +208,12 @@
       });
     }
 
+    playThunder() {
+      if (!this.ctx || this.muted) return;
+      this._noiseBurst(1.1, 210, 0.14, 0.08);
+      this._tone(68, 0.85, 'sine', 0.09, 0.08, 42);
+    }
+
     playGameOver() {
       this.unlock();
       this._noiseBurst(0.85, 420, 0.2, 0);
