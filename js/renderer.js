@@ -162,7 +162,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // Distant temple observatory silhouette on left ridge
+      // Distant temple observatory silhouettes on mountain ridges
       ctx.fillStyle = '#0a1b2c';
       ctx.fillRect(188, 198, 22, 24);
       ctx.beginPath();
@@ -171,6 +171,22 @@
       ctx.lineTo(215, 198);
       ctx.closePath();
       ctx.fill();
+
+      ctx.fillRect(1058, 202, 18, 20);
+      ctx.beginPath();
+      ctx.moveTo(1053, 202);
+      ctx.lineTo(1067, 183);
+      ctx.lineTo(1081, 202);
+      ctx.closePath();
+      ctx.fill();
+
+      // Atmospheric valley mist ribbon
+      const mist = ctx.createLinearGradient(0, 225, 0, 295);
+      mist.addColorStop(0, 'rgba(34, 88, 104, 0)');
+      mist.addColorStop(0.5, 'rgba(62, 138, 152, 0.22)');
+      mist.addColorStop(1, 'rgba(18, 49, 59, 0)');
+      ctx.fillStyle = mist;
+      ctx.fillRect(0, 225, 1280, 70);
 
       // Mid misty mountain ridge
       const midGrad = ctx.createLinearGradient(0, 210, 0, 360);
@@ -222,7 +238,7 @@
         ctx.fillStyle = 'rgba(255,255,255,0.08)';
         ctx.fillRect(0, tier.y + tier.h - 14, 1280, 2);
 
-        // Stone masonry seams
+        // Stone masonry seams & moss accents
         ctx.strokeStyle = 'rgba(15, 22, 28, 0.45)';
         ctx.lineWidth = 1.5;
         for (let sx = (idx * 29) % 56; sx < 1280; sx += 56) {
@@ -230,6 +246,10 @@
           ctx.moveTo(sx, tier.y + tier.h - 14);
           ctx.lineTo(sx, tier.y + tier.h);
           ctx.stroke();
+          if ((sx + idx * 17) % 112 < 24) {
+            ctx.fillStyle = 'rgba(56, 122, 68, 0.42)';
+            ctx.fillRect(sx + 3, tier.y + tier.h - 14, 16, 5);
+          }
         }
       });
 
@@ -272,6 +292,15 @@
           ctx.lineTo(ch.x + ch.width * 0.22, Math.min(ch.botY, y + 28));
           ctx.stroke();
         }
+
+        // Waterfall splash foam where channel cascades over terrace ledges
+        [356, 444, 534, 628].forEach((ledgeY, li) => {
+          const foamR = 10 + Math.sin(time * 6 + li) * 2.5;
+          ctx.fillStyle = 'rgba(180, 246, 255, 0.36)';
+          ctx.beginPath();
+          ctx.ellipse(ch.x, ledgeY, ch.width * 0.42, foamR * 0.42, 0, 0, Math.PI * 2);
+          ctx.fill();
+        });
       }
     }
 
