@@ -114,6 +114,12 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   padding: clamp(18px, 2.5vw, 30px);
   color: var(--text-main);
+  transform: translateY(10px) scale(0.985);
+  transition: transform 0.24s ease;
+}
+
+.screen-panel.active .glass-panel {
+  transform: translateY(0) scale(1);
 }
 
 .menu-card {

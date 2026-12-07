@@ -151,6 +151,24 @@
         return;
       }
 
+      if (this.game.state === 'TUTORIAL' && e.code === 'Escape') {
+        e.preventDefault();
+        this.game.completeTutorialAndReturn();
+        return;
+      }
+
+      if (this.game.state === 'SETTINGS' && e.code === 'Escape') {
+        e.preventDefault();
+        this.game.closeSettings();
+        return;
+      }
+
+      if (this.game.state === 'LEVEL_SELECT' && e.code === 'Escape') {
+        e.preventDefault();
+        this.game.setState('MAIN_MENU');
+        return;
+      }
+
       if (this.game.state === 'GAME_OVER' || this.game.state === 'LEVEL_COMPLETED') {
         if (e.code === 'KeyR') {
           e.preventDefault();
