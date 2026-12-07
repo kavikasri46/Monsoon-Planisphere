@@ -41,10 +41,10 @@ try {
     }
   }
 
-  # 5. Verify exact 2 levels & 10-second water cycle rule
+  # 5. Verify all 5 levels & 10-second water cycle rule
   $waterMatches = [regex]::Matches($levels, 'waterInterval:\s*(\d+)')
-  if ($waterMatches.Count -ne 2) {
-    throw "Expected exactly 2 levels with waterInterval, found $($waterMatches.Count)"
+  if ($waterMatches.Count -ne 5) {
+    throw "Expected 5 levels with waterInterval, found $($waterMatches.Count)"
   }
   foreach ($m in $waterMatches) {
     if ([int]$m.Groups[1].Value -ne 10) {
@@ -52,7 +52,7 @@ try {
     }
   }
 
-  Write-Output "PASS: Verified $($assets.Count) assets, $($jsIds.Count) DOM IDs, 0 duplicates, and 2 levels with 10s water cycle."
+  Write-Output "PASS: Verified $($assets.Count) assets, $($jsIds.Count) DOM IDs, 0 duplicates, and $($waterMatches.Count) levels with 10s water cycle."
 } finally {
   Pop-Location
 }

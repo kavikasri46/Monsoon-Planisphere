@@ -34,6 +34,18 @@
   - **Tier 3 (30s):** *East Outer Mask Ring* lever — must be locked before mid-terrace submersion.
   - **Tier 5 (50s):** Overflow threshold — triggers Game Over if unaligned.
 
+### Level 3 — The Cloudburst Basin
+- **Objective:** Lock the dual-ring **Megha's Monsoon Bow** on the West Basin before stormwaters rise to **Mriga's Rain Arrow** on the East Ridge.
+- **Tactical Progression:** Basin Relief Valve submerges at 10s (`+5s`), West Outer at 20s, West Inner at 30s, East Wheel at 40s, Overflow at 50s.
+
+### Level 4 — The Triple Sluice Observatory
+- **Objective:** Sweep across three independent irrigation lanes (**Ashwini**, **Swati**, and **Chitra**) to awaken all 3 sky portals.
+- **Tactical Progression:** Twin floor drain valves (`+4s` each) submerge at 10s, followed by West (20s), Center (30s), and East (40s).
+
+### Level 5 — The Grand Monsoon Zenith
+- **Objective:** Harmonize four concentric star-wheel rings across twin observatories (**Navaratna's Crown** & **Nakshatra Zenith**) during peak monsoon storm surges.
+- **Tactical Progression:** Twin floor valves (`+4s` each) submerge at 10s, West Outer at 20s, West Inner & East Outer simultaneously at 30s, East Inner at 40s, Overflow at 50s.
+
 ---
 
 ## Controls
