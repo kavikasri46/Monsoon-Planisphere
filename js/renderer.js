@@ -88,7 +88,8 @@
       this._drawMechanisms(ctx, snapshot, hoveredId, hitTargets);
 
       // Draw rising monsoon water over lower terraces & submerged levers
-      this._drawWater(ctx, waterY, waterRatio, time, snapshot.dangerLevel);
+      const overflowY = level.waterHeights[level.maxWaterStages];
+      this._drawWater(ctx, waterY, waterRatio, time, snapshot.dangerLevel, overflowY, isMenuBackdrop);
 
       // Draw monsoon rain, splashes, submerged bubbles, sparks
       particles.draw(ctx, waterY);
@@ -908,16 +909,38 @@
       ctx.restore();
     }
 
-    _drawWater(ctx, waterY, waterRatio, time, dangerLevel) {
+    _drawWater(ctx, waterY, waterRatio, time, dangerLevel, overflowY, isMenuBackdrop) {
       if (waterY >= 720) return;
       ctx.save();
+
+      // Overflow threshold gauge lines along terrace edges
+      if (!isMenuBackdrop && Number.isFinite(overflowY)) {
+        const warnAlpha = dangerLevel > 0.6 ? 0.72 : 0.32;
+        ctx.strokeStyle = `rgba(232, 72, 72, ${warnAlpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(0, overflowY);
+        ctx.lineTo(135, overflowY);
+        ctx.moveTo(1145, overflowY);
+        ctx.lineTo(1280, overflowY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = `rgba(255, 165, 165, ${warnAlpha + 0.15})`;
+        ctx.font = '700 9.5px "Segoe UI", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('OVERFLOW LINE', 10, overflowY - 5);
+      }
+
+      const amp = 4.5 + dangerLevel * 3.2;
 
       // Back wave crest
       ctx.fillStyle = dangerLevel > 0.72 ? 'rgba(180, 72, 62, 0.32)' : 'rgba(18, 128, 146, 0.45)';
       ctx.beginPath();
       ctx.moveTo(0, 720);
       for (let x = 0; x <= 1280; x += 32) {
-        const wy = waterY - 4 + Math.sin(x * 0.015 - time * 2.4) * 5;
+        const wy = waterY - 4 + Math.sin(x * 0.015 - time * 2.4) * amp;
         ctx.lineTo(x, wy);
       }
       ctx.lineTo(1280, 720);
@@ -939,7 +962,7 @@
       ctx.beginPath();
       ctx.moveTo(0, 720);
       for (let x = 0; x <= 1280; x += 24) {
-        const wy = waterY + Math.sin(x * 0.02 + time * 3.1) * 4.5 + Math.cos(x * 0.011 - time * 1.7) * 2.5;
+        const wy = waterY + Math.sin(x * 0.02 + time * 3.1) * amp + Math.cos(x * 0.011 - time * 1.7) * 2.5;
         ctx.lineTo(x, wy);
       }
       ctx.lineTo(1280, 720);
@@ -951,7 +974,7 @@
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       for (let x = 0; x <= 1280; x += 24) {
-        const wy = waterY + Math.sin(x * 0.02 + time * 3.1) * 4.5 + Math.cos(x * 0.011 - time * 1.7) * 2.5;
+        const wy = waterY + Math.sin(x * 0.02 + time * 3.1) * amp + Math.cos(x * 0.011 - time * 1.7) * 2.5;
         if (x === 0) ctx.moveTo(x, wy);
         else ctx.lineTo(x, wy);
       }
