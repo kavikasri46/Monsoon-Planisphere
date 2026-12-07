@@ -284,8 +284,9 @@
       }
 
       // Stone sluice channels & waterfalls
-      const channels =
-        level.id === 1
+      const channels = level.channels
+        ? level.channels
+        : level.id === 1
           ? [{ x: 640, topY: 270, botY: 710, width: 58, laneLabel: null }]
           : [
               { x: 360, topY: 268, botY: 710, width: 54, laneLabel: 'WEST LOWER LANE' },

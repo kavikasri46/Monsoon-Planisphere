@@ -169,8 +169,14 @@
 
       if (levelId === 1) {
         this.ui.showBanner("Rotate the star-wheel to match Rohini's Arc, then press SPACE.", 'info', 4.5);
-      } else {
+      } else if (levelId === 2) {
         this.ui.showBanner('PRIORITY: Pull Drain Valve (<10s) & solve West Lower Wheel (<20s)!', 'info', 4.5);
+      } else if (levelId === 3) {
+        this.ui.showBanner('CLOUDBURST: Lock West Basin rings (<20s/30s) before East Ridge (<40s)!', 'info', 4.5);
+      } else if (levelId === 4) {
+        this.ui.showBanner('TRIPLE SLUICE: Clear floor drains (<10s), then sweep West → Center → East!', 'info', 4.5);
+      } else {
+        this.ui.showBanner('ZENITH FINALE: Harmonize all 4 rings from lowest tier upward!', 'info', 4.5);
       }
     }
 
@@ -189,8 +195,9 @@
     }
 
     advanceAfterComplete() {
-      if (this.currentLevelId === 1) {
-        this.startLevel(2);
+      const totalLevels = this.CONFIG.TOTAL_LEVELS || Object.keys(this.levels).length;
+      if (this.currentLevelId < totalLevels) {
+        this.startLevel(this.currentLevelId + 1);
       } else {
         this.ui.showFinalVictory(this.saveData);
         this.setState('FINAL_VICTORY');
@@ -373,12 +380,12 @@
       // Smooth water height transition
       rt.waterY += (rt.targetWaterY - rt.waterY) * Math.min(1, dt * 3.4);
 
-      // Storm lightning flashes in Level 2
-      if (lvl.id === 2) {
+      // Storm lightning flashes in Levels 2+
+      if (lvl.id >= 2) {
         rt.lightningCooldown -= dt;
         if (rt.lightningCooldown <= 0) {
           rt.lightningAlpha = 0.85;
-          rt.lightningCooldown = 5 + Math.random() * 6;
+          rt.lightningCooldown = Math.max(2.5, 7 - lvl.id * 0.7) + Math.random() * 5;
           this.audio.playThunder();
         }
         rt.lightningAlpha = Math.max(0, rt.lightningAlpha - dt * 2.2);
@@ -477,10 +484,12 @@
       const rt = this.runtime;
       const lvl = rt.level;
 
-      const baseScore = lvl.id === 1 ? 1000 : 1800;
+      const baseScores = { 1: 1000, 2: 1800, 3: 2400, 4: 3000, 5: 3800 };
+      const parTimes = { 1: 25, 2: 35, 3: 38, 4: 40, 5: 42 };
+      const baseScore = baseScores[lvl.id] || 1000 + lvl.id * 500;
       const remainingStages = Math.max(0, lvl.maxWaterStages - rt.waterStage);
       const waterBonus = remainingStages * 250;
-      const parTime = lvl.id === 1 ? 25 : 35;
+      const parTime = parTimes[lvl.id] || 35;
       const timeBonus = Math.max(0, Math.round((parTime - rt.elapsed) * 35)) + 150;
       const accuracyBonus = Math.max(0, 400 - rt.misclicks * 100);
       const totalScore = baseScore + waterBonus + timeBonus + accuracyBonus;
@@ -496,7 +505,8 @@
       }
 
       // Persist progression
-      const prev = this.saveData.levels[lvl.id];
+      const totalLevels = this.CONFIG.TOTAL_LEVELS || Object.keys(this.levels).length;
+      const prev = this.saveData.levels[lvl.id] || {};
       const isNewHigh = totalScore > (prev.bestScore || 0);
       const bestTime =
         prev.bestTime === null || prev.bestTime === undefined
@@ -508,8 +518,8 @@
         bestStars: Math.max(prev.bestStars || 0, stars),
         bestTime,
       };
-      if (lvl.id === 1 && this.saveData.unlockedLevel < 2) {
-        this.saveData.unlockedLevel = 2;
+      if (lvl.id < totalLevels && this.saveData.unlockedLevel < lvl.id + 1) {
+        this.saveData.unlockedLevel = lvl.id + 1;
       }
       this.storage.save(this.saveData);
 

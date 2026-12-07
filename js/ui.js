@@ -216,16 +216,16 @@
     }
 
     syncMenuUI(saveData) {
-      const l1 = saveData.levels[1];
-      const l2 = saveData.levels[2];
-      const totalBest = (l1.bestScore || 0) + (l2.bestScore || 0);
-      const totalStars = (l1.bestStars || 0) + (l2.bestStars || 0);
+      const levels = Object.values(saveData.levels || {});
+      const totalBest = levels.reduce((sum, l) => sum + (l.bestScore || 0), 0);
+      const totalStars = levels.reduce((sum, l) => sum + (l.bestStars || 0), 0);
+      const maxStars = levels.length * 3;
 
       document.getElementById('menu-progress-summary').textContent =
-        `Total Best Score: ${totalBest.toLocaleString()} • Stars: ${totalStars} / 6`;
+        `Total Best Score: ${totalBest.toLocaleString()} • Stars: ${totalStars} / ${maxStars}`;
 
       const contBtn = document.getElementById('btn-continue-game');
-      const hasProgress = l1.completed || saveData.unlockedLevel > 1;
+      const hasProgress = (saveData.levels[1] && saveData.levels[1].completed) || saveData.unlockedLevel > 1;
       contBtn.textContent = hasProgress
         ? `Continue (Level ${saveData.unlockedLevel})`
         : 'Continue (Level 1)';
@@ -246,9 +246,13 @@
       const grid = document.getElementById('levels-grid');
       grid.innerHTML = '';
 
-      [1, 2].forEach((lvlId) => {
+      const levelIds = Object.keys(window.MonsoonApp.Levels)
+        .map(Number)
+        .sort((a, b) => a - b);
+
+      levelIds.forEach((lvlId) => {
         const def = window.MonsoonApp.Levels[lvlId];
-        const prog = saveData.levels[lvlId];
+        const prog = saveData.levels[lvlId] || { completed: false, bestScore: 0, bestStars: 0, bestTime: null };
         const unlocked = lvlId <= saveData.unlockedLevel;
         const stars = '★'.repeat(prog.bestStars) + '☆'.repeat(3 - prog.bestStars);
 
@@ -267,7 +271,7 @@
                 ? `Best Score: ${prog.bestScore.toLocaleString()}${prog.bestTime ? ` • Best Time: ${prog.bestTime}s` : ''}`
                 : unlocked
                   ? 'Ready to Play'
-                  : 'Complete Level 1 to Unlock'
+                  : `Complete Level ${lvlId - 1} to Unlock`
             }
           </div>
           <button class="btn ${unlocked ? 'btn-primary' : 'btn-ghost'} btn-sm" ${unlocked ? '' : 'disabled'}>
@@ -314,8 +318,8 @@
         const remaining = mechanisms.filter((m) => !m.locked).length;
         this.hud.objective.textContent =
           remaining === 0
-            ? 'Twin portals awakened!'
-            : `Solve lower levers first — ${remaining} ring${remaining > 1 ? 's' : ''} remaining.`;
+            ? 'All sky portals awakened!'
+            : `Solve lower levers first — ${remaining} mechanism${remaining > 1 ? 's' : ''} remaining.`;
       }
 
       // Water HUD
@@ -374,8 +378,9 @@
         '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
       document.getElementById('complete-rating').textContent =
         `Performance Rating: ${result.rating}${result.isNewHigh ? ' • NEW HIGH SCORE!' : ''}`;
+      const totalLevels = this.game.CONFIG.TOTAL_LEVELS || Object.keys(window.MonsoonApp.Levels).length;
       document.getElementById('btn-complete-next').textContent =
-        result.levelId === 1 ? 'Proceed to Level 2' : 'View Final Victory';
+        result.levelId < totalLevels ? `Proceed to Level ${result.levelId + 1}` : 'View Final Victory';
 
       document.getElementById('complete-breakdown').innerHTML = `
         <div class="score-row"><span>Completion Time</span><span>${result.elapsed.toFixed(1)}s</span></div>
@@ -398,15 +403,20 @@
     }
 
     showFinalVictory(saveData) {
-      const l1 = saveData.levels[1];
-      const l2 = saveData.levels[2];
-      const total = (l1.bestScore || 0) + (l2.bestScore || 0);
-      const stars = (l1.bestStars || 0) + (l2.bestStars || 0);
-      document.getElementById('victory-stars').textContent =
-        '★'.repeat(stars) + '☆'.repeat(Math.max(0, 6 - stars));
+      const levelDefs = window.MonsoonApp.Levels;
+      const levelIds = Object.keys(levelDefs).map(Number).sort((a, b) => a - b);
+      let total = 0;
+      let stars = 0;
+      const rows = levelIds.map((id) => {
+        const prog = saveData.levels[id] || { bestScore: 0, bestStars: 0 };
+        total += prog.bestScore || 0;
+        stars += prog.bestStars || 0;
+        return `<div class="score-row"><span>Level ${id} — ${levelDefs[id].name}</span><span>${(prog.bestScore || 0).toLocaleString()} (${prog.bestStars || 0}★)</span></div>`;
+      });
+      const maxStars = levelIds.length * 3;
+      document.getElementById('victory-stars').textContent = `${stars} / ${maxStars} ★`;
       document.getElementById('victory-summary').innerHTML = `
-        <div class="score-row"><span>Level 1 — The Calm Terraces</span><span>${l1.bestScore.toLocaleString()} (${l1.bestStars}★)</span></div>
-        <div class="score-row"><span>Level 2 — The Flooded Split Lanes</span><span>${l2.bestScore.toLocaleString()} (${l2.bestStars}★)</span></div>
+        ${rows.join('')}
         <div class="score-row total"><span>Combined High Score</span><span>${total.toLocaleString()}</span></div>
       `;
     }

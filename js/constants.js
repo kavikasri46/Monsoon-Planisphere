@@ -17,6 +17,7 @@
     GAME_TITLE: 'Monsoon Planisphere',
     VIRTUAL_WIDTH: 1280,
     VIRTUAL_HEIGHT: 720,
+    TOTAL_LEVELS: 5,
     WATER_CYCLE_SECONDS: 10,
     DEFAULT_WHEEL_STEPS: 8,
   });
