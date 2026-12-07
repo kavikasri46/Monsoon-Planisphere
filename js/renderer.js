@@ -747,6 +747,26 @@
       // Stone console box
       const boxW = 114;
       const boxH = 88;
+
+      // Mechanical brass lever arm atop console
+      const armTilt = locked ? 0.45 : submerged ? -0.5 : -0.32;
+      const pivotX = lx;
+      const pivotY = ly - boxH / 2;
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(armTilt);
+      ctx.strokeStyle = submerged ? '#56646e' : locked ? '#57e5f2' : '#d4a135';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.lineTo(0, -18);
+      ctx.stroke();
+      ctx.fillStyle = submerged ? '#7a4d4d' : locked ? '#84f2b8' : '#f5c85c';
+      ctx.beginPath();
+      ctx.arc(0, -19, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
       ctx.fillStyle = submerged ? 'rgba(18, 36, 48, 0.92)' : 'rgba(15, 26, 44, 0.9)';
       ctx.strokeStyle = locked
         ? '#32a86d'
