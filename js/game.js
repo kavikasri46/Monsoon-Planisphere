@@ -2,6 +2,8 @@
   class MonsoonPlanisphereGame {
     constructor() {
       this.canvas = document.getElementById('game-canvas');
+      this.STATES = window.MonsoonApp.GAME_STATES;
+      this.CONFIG = window.MonsoonApp.CONFIG;
       this.storage = window.MonsoonApp.Storage;
       this.audio = window.MonsoonApp.Audio;
       this.levels = window.MonsoonApp.Levels;
@@ -10,8 +12,8 @@
       this.input = new window.MonsoonApp.InputController(this.canvas, this);
       this.ui = new window.MonsoonApp.UIManager(this);
 
-      this.state = 'INITIALIZING';
-      this.returnState = 'MAIN_MENU';
+      this.state = this.STATES.INITIALIZING;
+      this.returnState = this.STATES.MAIN_MENU;
       this.saveData = this.storage.load();
       this.audio.applySettings(this.saveData.settings);
 
@@ -22,7 +24,7 @@
       this._rafId = null;
 
       this._initBackdrop();
-      this.setState('MAIN_MENU');
+      this.setState(this.STATES.MAIN_MENU);
       this._startLoop();
     }
 
