@@ -9,6 +9,7 @@
       this.highFx = true;
       this.rainCount = 120;
       this.windX = -150;
+      this.elapsed = 0;
       this._seedFireflies();
     }
 
@@ -97,8 +98,26 @@
       });
     }
 
+    emitPortalMote(x, y, radius = 56) {
+      if (this.sparks.length > 140) return;
+      const ang = Math.random() * Math.PI * 2;
+      const dist = radius * (0.4 + Math.random() * 0.7);
+      this.sparks.push({
+        x: x + Math.cos(ang) * dist,
+        y: y + Math.sin(ang) * dist,
+        vx: -Math.sin(ang) * 28,
+        vy: Math.cos(ang) * 28 - 18,
+        life: 0.75,
+        maxLife: 0.75,
+        size: 1.8 + Math.random() * 2,
+        color: Math.random() > 0.45 ? '#57e5f2' : '#f5c85c',
+      });
+    }
+
     update(dt, waterY, intensity = 0.5) {
-      const wind = -110 - intensity * 120;
+      this.elapsed += dt;
+      const gust = Math.sin(this.elapsed * 0.85) * 38 * intensity;
+      const wind = -110 - intensity * 120 + gust;
       this.windX = wind;
 
       for (let i = 0; i < this.rain.length; i++) {
