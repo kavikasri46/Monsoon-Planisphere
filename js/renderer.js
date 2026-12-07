@@ -3,6 +3,7 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
+      this.palette = window.MonsoonApp.PALETTE || {};
       this.clouds = this._createClouds();
       this.skyStars = this._createSkyStars();
       this.stalks = this._createPaddyStalks();
@@ -101,12 +102,21 @@
     }
 
     _drawSkyAndClouds(ctx, time, lightningAlpha) {
+      const p = this.palette;
       const sky = ctx.createLinearGradient(0, 0, 0, 340);
-      sky.addColorStop(0, '#060c1d');
-      sky.addColorStop(0.55, '#0f2042');
-      sky.addColorStop(1, '#173c4d');
+      sky.addColorStop(0, p.skyTop || '#060c1d');
+      sky.addColorStop(0.55, p.skyMid || '#0f2042');
+      sky.addColorStop(1, p.skyBottom || '#173c4d');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, 1280, 350);
+
+      // Soft twilight teal-violet horizon glow behind mountain silhouettes
+      const horizonGlow = ctx.createRadialGradient(640, 270, 40, 640, 270, 560);
+      horizonGlow.addColorStop(0, 'rgba(87, 229, 242, 0.10)');
+      horizonGlow.addColorStop(0.55, 'rgba(157, 123, 240, 0.06)');
+      horizonGlow.addColorStop(1, 'rgba(6, 12, 29, 0)');
+      ctx.fillStyle = horizonGlow;
+      ctx.fillRect(0, 90, 1280, 260);
 
       if (lightningAlpha > 0.01) {
         ctx.fillStyle = `rgba(175, 225, 255, ${lightningAlpha * 0.28})`;
